@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Жеміс қалдықтарынан биоыдырайтын қаптама жасау | MITU 2026</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary: #ff7b00;
+      --primary-dark: #e65100;
+      --green: #2e7d32;
+      --green-light: #e8f5e9;
+      --yellow: #ffd600;
+      --bg-light: #fffdf9;
+      --text-main: #1f2937;
+      --text-muted: #4b5563;
+      --card-bg: #ffffff;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: var(--bg-light);
+      overflow: hidden;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .uni-badge {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      letter-spacing: 0.5px;
+    }
+
+    .page-counter {
+      background: rgba(31, 41, 55, 0.85);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .nav-dots {
+      position: fixed;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 100;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--primary-dark);
+      background: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .dot.active {
+      background: var(--primary);
+      transform: scale(1.35);
+      border-color: var(--primary);
+    }
+
+    .slides-container {
+      height: 100vh;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+
+    .slide {
+      height: 100vh;
+      width: 100%;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 70px 60px 40px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .slide-1 { background: linear-gradient(135deg, #fff8e7 0%, #ffe8cc 100%); }
+    .slide-2 { background: linear-gradient(135deg, #f3faf4 0%, #e1f3e5 100%); }
+    .slide-3 { background: linear-gradient(135deg, #fffdf5 0%, #fff3d6 100%); }
+    .slide-4 { background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); }
+    .slide-5 { background: linear-gradient(135deg, #f7fee7 0%, #ecfccb 100%); }
+    .slide-6 { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); }
+
+    .content-wrapper {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .tag {
+      display: inline-block;
+      background: rgba(255, 123, 0, 0.14);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 6px 14px;
+      border-radius: 50px;
+      margin-bottom: 12px;
+      letter-spacing: 0.6px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 3.6vw, 3.1rem);
+      line-height: 1.15;
+      margin-bottom: 16px;
+      color: #111827;
+    }
+
+    .highlight {
+      color: var(--green);
+      text-decoration: underline wavy rgba(46, 125, 50, 0.35);
+    }
+
+    h2 {
+      font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+      margin-bottom: 20px;
+      color: #111827;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      color: var(--primary-dark);
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .subtitle {
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .authors-box {
+      background: rgba(255, 255, 255, 0.85);
+      border-left: 4px solid var(--green);
+      padding: 14px 18px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .group-title {
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .authors-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .characters-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 24px 18px;
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .speech-bubble {
+      background: #ffffff;
+      color: #1f2937;
+      padding: 12px 18px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-align: center;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      margin-bottom: 18px;
+      position: relative;
+      border: 2px solid #ffe0b2;
+      transition: transform 0.2s ease;
+    }
+
+    .characters-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .character-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .character-card:hover {
+      transform: translateY(-8px) scale(1.05);
+    }
+
+    .char-label {
+      margin-top: 6px;
+      background: #fff;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    }
+
+    @keyframes floatChar {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+
+    @keyframes waveHand {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-14deg); }
+    }
+
+    .bounce-1 { animation: floatChar 2.8s ease-in-out infinite; }
+    .bounce-2 { animation: floatChar 3.2s ease-in-out infinite 0.3s; }
+    .bounce-3 { animation: floatChar 2.6s ease-in-out infinite 0.6s; }
+
+    .wave-arm {
+      transform-origin: center;
+      animation: waveHand 1.6s ease-in-out infinite;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      cursor: pointer;
+      animation: bounceHint 1.8s infinite;
+    }
+
+    @keyframes bounceHint {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .grid-2-wide {
+      display: grid;
+      grid-template-columns: 0.95fr 1.15fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 22px 24px;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .accent-card {
+      border-top: 5px solid var(--green);
+    }
+
+    .hypothesis-box {
+      margin-top: 16px;
+      background: var(--green-light);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #1b5e20;
+    }
+
+    .task-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .data-table th, .data-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .data-table th {
+      background: #f9fafb;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .data-table.compact th, .data-table.compact td {
+      padding: 8px 10px;
+      font-size: 0.86rem;
+    }
+
+    .total-row {
+      background: #fff7ed;
+      color: var(--primary-dark);
+      font-size: 0.95rem;
+    }
+
+    .small-note {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .equipment-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .eq-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .eq-item:hover {
+      border-color: var(--primary);
+      background: #fffaf0;
+    }
+
+    .eq-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .eq-link {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #0284c7;
+      text-decoration: none;
+    }
+
+    .eq-link:hover {
+      text-decoration: underline;
+      color: var(--primary-dark);
+    }
+
+    .eq-info-box {
+      background: #eff6ff;
+      border-left: 4px solid #0284c7;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .eq-info-header {
+      margin-bottom: 4px;
+      color: #0369a1;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .step-card {
+      background: #fff;
+      padding: 18px 20px;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid #0284c7;
+    }
+
+    .step-num {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    .step-card h4 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    .step-card p {
+      font-size: 0.87rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .sample-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .sample-btn {
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sample-btn.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .sample-result {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .sample-result h4 {
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+
+    .conclusion-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 5px solid var(--primary);
+    }
+
+    .conclusion-card p {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .slide {
+        padding: 70px 20px 30px;
+        display: block;
+      }
+      .hero-layout, .grid-2, .grid-2-wide, .steps-grid, .equipment-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-dots {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Навигациялық нүктелер (Оң жақта) -->
+  <nav class="nav-dots" aria-label="Беттер навигациясы">
+    <button class="dot active" data-index="0" title="1. Басты бет"></button>
+    <button class="dot" data-index="1" title="2. Мақсат пен Болжам"></button>
+    <button class="dot" data-index="2" title="3. Шикізат және Жабдықтар"></button>
+    <button class="dot" data-index="3" title="4. Пектин технологиясы"></button>
+    <button class="dot" data-index="4" title="5. Биопленка және Сынақ"></button>
+    <button class="dot" data-index="5" title="6. Экономика және Қорытынды"></button>
+  </nav>
+
+  <!-- Жоғарғы бет көрсеткіші -->
+  <header class="top-bar">
+    <div class="uni-badge">MITU • АЛМАТЫ 2026</div>
+    <div class="page-counter"><span id="current-page">1</span> / 6</div>
+  </header>
+
+  <!-- Сырғымалы негізгі контейнер -->
+  <main class="slides-container" id="slidesContainer">
+
+    <!-- ==================== 1-БЕТ: БАСТЫ БЕТ (МУЛЬТИ-КЕЙІПКЕРЛЕР) ==================== -->
+    <section class="slide slide-1" data-index="0">
+      <div class="content-wrapper hero-layout">
+        <div class="hero-text">
+          <span class="tag">ҒЫЛЫМИ ЖОБА • ЭКОЛОГИЯ ЖӘНЕ БИОТЕХНОЛОГИЯ</span>
+          <h1>Жеміс қалдықтарынан <span class="highlight">биоыдырайтын</span> қаптама жасау</h1>
+          <p class="subtitle">
+            <strong>Зерттеу нысаны:</strong> апельсин, лимон және мандарин қабықтары.<br />
+            <strong>Зерттеу пәні:</strong> цитрус қабығынан алынатын пектин және оның негізінде жасалған биоыдырайтын пленка.
+          </p>
+
+          <div class="authors-box">
+            <div class="group-title">Орындағандар (Топ: БТ-1.1 26к):</div>
+            <div class="authors-grid">
+              <span>• Сарсенбаева Акмаржан</span>
+              <span>• Саябек Айжан</span>
+              <span>• Рысбек Перизат</span>
+              <span>• Абылай Айзере</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Мульти-форматтағы анимацияланған кейіпкерлер -->
+        <div class="characters-stage">
+          <div class="speech-bubble" id="speechBubble">Сәлем! Бізді басып көр! 🍊🍋</div>
+
+          <div class="characters-row">
+            <!-- Мандарин -->
+            <div class="character-card" data-quote="Мен — Мандарин! Менің қабығымдағы пектин пленкаға нәзік әрі тегіс құрылым береді!">
+              <svg class="toon-svg bounce-1" viewBox="0 0 140 150" width="125" height="135">
+                <ellipse cx="70" cy="140" rx="35" ry="7" fill="rgba(0,0,0,0.12)" />
+                <path d="M70 28 C70 15, 92 10, 98 22 C88 28, 76 28, 70 28 Z" fill="#2e7d32" />
+                <rect x="67" y="20" width="6" height="12" rx="3" fill="#4e342e" />
+                <ellipse cx="70" cy="82" rx="52" ry="46" fill="#ff6d00" />
+                <ellipse cx="52" cy="64" rx="14" ry="8" transform="rotate(-25 52 64)" fill="rgba(255,255,255,0.28)" />
+                <g class="eyes">
+                  <circle cx="53" cy="78" r="6" fill="#1b1b1b" />
+                  <circle cx="55" cy="76" r="2" fill="#fff" />
+                  <circle cx="87" cy="78" r="6" fill="#1b1b1b" />
+                  <circle cx="89" cy="76" r="2" fill="#fff" />
+                </g>
+                <ellipse cx="42" cy="88" rx="6" ry="3.5" fill="#ff3d00" opacity="0.55" />
+                <ellipse cx="98" cy="88" rx="6" ry="3.5" fill="#ff3d00" opacity="0.55" />
+                <path d="M60 92 Q70 103 80 92" stroke="#1b1b1b" stroke-width="3.5" fill="none" stroke-linecap="round" />
+                <path class="wave-arm" d="M20 82 Q5 65 15 52" stroke="#e65100" stroke-width="5" fill="none" stroke-linecap="round" />
+                <path d="M120 82 Q132 95 124 106" stroke="#e65100" stroke-width="5" fill="none" stroke-linecap="round" />
+              </svg>
+              <span class="char-label">Мандарин</span>
+            </div>
+
+            <!-- Апельсин -->
+            <div class="character-card" data-quote="Мен — Апельсин! Менің қабығымда пектин өте көп — ол нағыз биополимер көзі!">
+              <svg class="toon-svg bounce-2" viewBox="0 0 150 165" width="145" height="155">
+                <ellipse cx="75" cy="153" rx="40" ry="8" fill="rgba(0,0,0,0.14)" />
+                <path d="M75 26 C55 10, 42 22, 52 32 C62 36, 70 30, 75 26 Z" fill="#388e3c" />
+                <path d="M75 26 C95 10, 108 22, 98 32 C88 36, 80 30, 75 26 Z" fill="#43a047" />
+                <circle cx="75" cy="86" r="56" fill="#ff9100" />
+                <circle cx="52" cy="62" r="15" fill="rgba(255,255,255,0.25)" />
+                <circle cx="96" cy="105" r="2.2" fill="#e65100" />
+                <circle cx="104" cy="96" r="2.2" fill="#e65100" />
+                <circle cx="44" cy="102" r="2.2" fill="#e65100" />
+                <g class="eyes">
+                  <circle cx="56" cy="82" r="7" fill="#1b1b1b" />
+                  <circle cx="58" cy="79" r="2.5" fill="#fff" />
+                  <circle cx="94" cy="82" r="7" fill="#1b1b1b" />
+                  <circle cx="96" cy="79" r="2.5" fill="#fff" />
+                </g>
+                <ellipse cx="44" cy="94" rx="7" ry="4" fill="#ff5252" opacity="0.5" />
+                <ellipse cx="106" cy="94" rx="7" ry="4" fill="#ff5252" opacity="0.5" />
+                <path d="M62 96 Q75 112 88 96 Z" fill="#d84315" />
+                <path d="M20 88 Q6 76 14 62" stroke="#ef6c00" stroke-width="5.5" fill="none" stroke-linecap="round" />
+                <path class="wave-arm" d="M130 88 Q144 70 134 55" stroke="#ef6c00" stroke-width="5.5" fill="none" stroke-linecap="round" />
+              </svg>
+              <span class="char-label">Апельсин</span>
+            </div>
+
+            <!-- Лимон -->
+            <div class="character-card" data-quote="Мен — Лимон! Қышқылдық орта (pH 2) арқылы пектинді таза бөліп алуға көмектесемін!">
+              <svg class="toon-svg bounce-3" viewBox="0 0 140 150" width="125" height="135">
+                <ellipse cx="70" cy="140" rx="34" ry="7" fill="rgba(0,0,0,0.12)" />
+                <path d="M70 18 C82 8, 98 14, 92 25 C84 28, 75 24, 70 18 Z" fill="#2e7d32" />
+                <path d="M70 22 C102 22, 118 52, 118 82 C118 112, 102 132, 70 132 C38 132, 22 112, 22 82 C22 52, 38 22, 70 22 Z" fill="#ffd600" />
+                <ellipse cx="70" cy="22" rx="12" ry="6" fill="#ffd600" />
+                <ellipse cx="70" cy="132" rx="12" ry="6" fill="#ffd600" />
+                <ellipse cx="52" cy="56" rx="11" ry="18" transform="rotate(20 52 56)" fill="rgba(255,255,255,0.4)" />
+                <g class="eyes">
+                  <circle cx="55" cy="76" r="6" fill="#1b1b1b" />
+                  <circle cx="57" cy="74" r="2" fill="#fff" />
+                  <circle cx="85" cy="76" r="6" fill="#1b1b1b" />
+                  <circle cx="87" cy="74" r="2" fill="#fff" />
+                </g>
+                <ellipse cx="44" cy="87" rx="6" ry="3.5" fill="#ff8a80" opacity="0.6" />
+                <ellipse cx="96" cy="87" rx="6" ry="3.5" fill="#ff8a80" opacity="0.6" />
+                <path d="M61 91 Q70 101 79 91" stroke="#1b1b1b" stroke-width="3.5" fill="none" stroke-linecap="round" />
+                <path d="M22 82 Q10 95 18 106" stroke="#fbc02d" stroke-width="5" fill="none" stroke-linecap="round" />
+                <path class="wave-arm" d="M118 82 Q132 65 122 52" stroke="#fbc02d" stroke-width="5" fill="none" stroke-linecap="round" />
+              </svg>
+              <span class="char-label">Лимон</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-hint" onclick="goToSlide(1)">Төмен сырғытыңыз ↓</div>
+    </section>
+
+    <!-- ==================== 2-БЕТ: МАҚСАТ ПЕН МІНДЕТТЕР ==================== -->
+    <section class="slide slide-2" data-index="1">
+      <div class="content-wrapper">
+        <span class="tag">02 • ЗЕРТТЕУ НЕГІЗІ</span>
+        <h2>Зерттеудің мақсаты, болжамы және міндеттері</h2>
+
+        <div class="grid-2">
+          <div class="card accent-card">
+            <h3>🎯 Зерттеу мақсаты</h3>
+            <p>
+              Цитрус жемістерінің қабығынан пектин алып, оның негізінде биоыдырайтын қаптама пленкасын әзірлеу, пектин мен пластификатор құрамының материал қасиеттеріне әсерін эксперименттік жолмен анықтау және алынған материалды экологиялық қаптама ретінде қолдану мүмкіндігін бағалау.
+            </p>
+            <div class="hypothesis-box">
+              <strong>💡 Зерттеу болжамы:</strong> Егер цитрус қабығынан алынған пектинге қажетті мөлшерде пластификатор (глицерин) қосылса, онда белгілі бір беріктік пен иілгіштікке ие биоыдырайтын пленка алуға болады.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📋 Негізгі міндеттер</h3>
+            <ul class="task-list">
+              <li>Биоыдырайтын қаптама материалдары туралы ғылыми әдебиеттерді талдау.</li>
+              <li>Цитрус қабығының химиялық құрамын және пектин қасиеттерін зерттеу.</li>
+              <li>Цитрус қабығынан пектинді қышқылдық экстракциямен бөліп алу.</li>
+              <li>Глицерин пластификаторының пленка иілгіштігі мен беріктігіне әсерін сынау.</li>
+              <li>Пленканың қалыңдығын, созылуға төзімділігін, суға тұрақтылығын және топырақта ыдырауын бақылау.</li>
+              <li>Қазақстан мен шетелдегі биоқаптама өндірісін салыстыру.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3-БЕТ: ШИКІЗАТТАР ЖӘНЕ ҚҰРАЛ-ЖАБДЫҚТАР (СІЛТЕМЕЛЕРМЕН) ==================== -->
+    <section class="slide slide-3" data-index="2">
+      <div class="content-wrapper">
+        <span class="tag">03 • ЗЕРТХАНАЛЫҚ БАЗА</span>
+        <h2>Шикізаттар және Зертханалық жабдықтар</h2>
+
+        <div class="grid-2-wide">
+          <!-- Сол жақ: Шикізаттар кестесі -->
+          <div class="card">
+            <h3>🧪 Қажетті шикізаттар мен реактивтер</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Шикізат / Зат</th>
+                  <th>Мөлшері</th>
+                  <th>Рөлі</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Кептірілген цитрус қабығы</strong></td>
+                  <td>20 г</td>
+                  <td>Пектин көзі (полисахарид)</td>
+                </tr>
+                <tr>
+                  <td><strong>Дистилденген су</strong></td>
+                  <td>400 мл</td>
+                  <td>Еріту ортасы</td>
+                </tr>
+                <tr>
+                  <td><strong>Лимон қышқылы</strong></td>
+                  <td>pH 2-ге дейін</td>
+                  <td>Қышқылдық орта түзу</td>
+                </tr>
+                <tr>
+                  <td><strong>95% этил спирті</strong></td>
+                  <td>Сүзінді × 2 есе</td>
+                  <td>Пектинді тұнбаға түсіру</td>
+                </tr>
+                <tr>
+                  <td><strong>Глицерин</strong></td>
+                  <td>0 – 1 г (үлгіге қарай)</td>
+                  <td>Иілгіштік беретін пластификатор</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Оң жақ: Құрал-жабдықтар және астындағы ақпараттық сілтемелер -->
+          <div class="card">
+            <h3>🔬 Қолданылатын зертханалық жабдықтар</h3>
+            <p class="small-note">Әр құралдың астындағы сілтемені басып, қызықты ақпаратты оқыңыз:</p>
+
+            <div class="equipment-grid">
+              <div class="eq-item">
+                <div class="eq-name">1. Аналитикалық таразы</div>
+                <a href="#eq-info" class="eq-link" data-eq="balance">🔗 Құрал туралы қызықты ақпарат →</a>
+              </div>
+
+              <div class="eq-item">
+                <div class="eq-name">2. Магнитті араластырғыш (қыздырғышпен)</div>
+                <a href="#eq-info" class="eq-link" data-eq="stirrer">🔗 Құрал туралы қызықты ақпарат →</a>
+              </div>
+
+              <div class="eq-item">
+                <div class="eq-name">3. Сандық pH-метр</div>
+                <a href="#eq-info" class="eq-link" data-eq="phmeter">🔗 Құрал туралы қызықты ақпарат →</a>
+              </div>
+
+              <div class="eq-item">
+                <div class="eq-name">4. Кептіру шкафы (Термостат)</div>
+                <a href="#eq-info" class="eq-link" data-eq="oven">🔗 Құрал туралы қызықты ақпарат →</a>
+              </div>
+
+              <div class="eq-item">
+                <div class="eq-name">5. Өлшеуіш цилиндрлер мен стақандар</div>
+                <a href="#eq-info" class="eq-link" data-eq="glassware">🔗 Құрал туралы қызықты ақпарат →</a>
+              </div>
+
+              <div class="eq-item">
+                <div class="eq-name">6. Штангенциркуль және Петри табақшасы</div>
+                <a href="#eq-info" class="eq-link" data-eq="caliper">🔗 Құрал туралы қызықты ақпарат →</a>
+              </div>
+            </div>
+
+            <!-- Сілтемені басқанда ашылатын қызықты ақпарат блогы -->
+            <div class="eq-info-box" id="eqInfoBox">
+              <div class="eq-info-header">
+                <strong id="eqInfoTitle">💡 Құралды таңдаңыз</strong>
+              </div>
+              <p id="eqInfoText">
+                Жоғарыдағы кез келген зертханалық жабдықтың астындағы сілтемені бассаңыз, оның жобадағы маңызы мен қызықты ғылыми дерек осында шығады.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4-БЕТ: ПЕКТИН АЛУ ТЕХНОЛОГИЯСЫ ==================== -->
+    <section class="slide slide-4" data-index="3">
+      <div class="content-wrapper">
+        <span class="tag">04 • ӨНДІРІСТІК ПРОЦЕСС (24–48 САҒАТ)</span>
+        <h2>Пектинді бөліп алу технологиясының 6 кезеңі</h2>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1-кезең</div>
+            <h4>Шикізатты дайындау</h4>
+            <p>Қабықтарды жуу, ұсақтау, кептіру шкафында <strong>50–60°C</strong> температурада <strong>12–24 сағат</strong> кептіріп, ұнтақтау.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">2-кезең</div>
+            <h4>Қышқылдық ерітінді</h4>
+            <p><strong>20 г</strong> ұнтаққа <strong>400 мл</strong> дистилденген су құйып, лимон қышқылымен <strong>pH 2</strong> деңгейіне жеткізу (10–15 мин).</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">3-кезең</div>
+            <h4>Пектинді экстракциялау</h4>
+            <p>Қоспаны <strong>80–85°C</strong> температурада үздіксіз араластыра отырып <strong>60 минут</strong> қыздыру (пектин ерітіндіге өтеді).</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">4-кезең</div>
+            <h4>Салқындату және сүзу</h4>
+            <p>Бөлме температурасына дейін суытып, сүзгі қағазы немесе дәке арқылы қатты бөлшектерден тазарту (15–20 мин).</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">5-кезең</div>
+            <h4>Пектинді тұндыру</h4>
+            <p>Сүзіндіге 2 есе көп <strong>95% этил спиртін</strong> қосып, тоңазытқышта <strong>4°C</strong>-та <strong>3–12 сағат</strong> ұстау (гель тәрізді тұнба).</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">6-кезең</div>
+            <h4>Жуу және кептіру</h4>
+            <p>Тұнбаны 70–75% спиртпен жуып, <strong>45–50°C</strong>-та <strong>8–12 сағат</strong> кептіріп, құрғақ пектин ұнтағын алу.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5-БЕТ: БИОПЛЕНКА ЖӘНЕ СЫНАҚ ==================== -->
+    <section class="slide slide-5" data-index="4">
+      <div class="content-wrapper">
+        <span class="tag">05 • ЭКСПЕРИМЕНТ ЖӘНЕ САПА БАҚЫЛАУ</span>
+        <h2>Биоыдырайтын пленка дайындау және Сынақтар</h2>
+
+        <div class="grid-2">
+          <!-- Үлгілерді интерактивті салыстыру -->
+          <div class="card">
+            <h3>🧬 Тәжірибелік үлгілерді салыстыру</h3>
+            <p class="small-note">Негізгі құрам: <strong>2 г құрғақ пектин + 100 мл дистилденген су</strong> (70–80°C қыздыру, 40–45°C кептіру). Үлгіні таңдаңыз:</p>
+
+            <div class="sample-tabs">
+              <button class="sample-btn active" data-sample="A">А үлгісі (0 г глицерин)</button>
+              <button class="sample-btn" data-sample="B">В үлгісі (0,5 г глицерин)</button>
+              <button class="sample-btn" data-sample="C">С үлгісі (1 г глицерин)</button>
+            </div>
+
+            <div class="sample-result" id="sampleResult">
+              <h4>А үлгісі: Пластификаторсыз (0 г глицерин)</h4>
+              <p><strong>Құрамы:</strong> 2 г пектин + 100 мл су + 0 г глицерин.</p>
+              <p><strong>Сипаттамасы:</strong> Қатты, мөлдір, бірақ иілгіштігі төмен — бүккен кезде тез жарылып, сынғыш келеді.</p>
+            </div>
+          </div>
+
+          <!-- 5 негізгі сынақ -->
+          <div class="card">
+            <h3>📊 Сапаны анықтаудың 5 сынағы</h3>
+            <table class="data-table compact">
+              <thead>
+                <tr>
+                  <th>Сынақ түрі</th>
+                  <th>Құрал</th>
+                  <th>Не анықталады?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Қалыңдығы</strong></td>
+                  <td>Штангенциркуль</td>
+                  <td>Пленка қалыңдығы (мм)</td>
+                </tr>
+                <tr>
+                  <td><strong>2. Иілгіштік</strong></td>
+                  <td>Қолмен бүгу</td>
+                  <td>Жарылуы, сынуы</td>
+                </tr>
+                <tr>
+                  <td><strong>3. Беріктік</strong></td>
+                  <td>Жүк және қысқыш</td>
+                  <td>Үзілуге төзімділігі</td>
+                </tr>
+                <tr>
+                  <td><strong>4. Суға төзімділік</strong></td>
+                  <td>Су, стақан, таразы</td>
+                  <td>Масса мен пішін өзгерісі</td>
+                </tr>
+                <tr>
+                  <td><strong>5. Биоыдырау</strong></td>
+                  <td>Топырақ, ыдыс, таразы</td>
+                  <td>Ұзақ мерзімді масса өзгерісі</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6-БЕТ: ЭКОНОМИКАЛЫҚ ЕСЕП ЖӘНЕ ҚОРЫТЫНДЫ ==================== -->
+    <section class="slide slide-6" data-index="5">
+      <div class="content-wrapper">
+        <span class="tag">06 • ЭКОНОМИКА ЖӘНЕ НӘТИЖЕ</span>
+        <h2>Экономикалық есеп және Жоба қорытындысы</h2>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>💰 Зертханалық тәжірибе шығыны (Алматы)</h3>
+            <table class="data-table compact">
+              <thead>
+                <tr>
+                  <th>Шығын түрі</th>
+                  <th>Шамамен құны</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Цитрус қабығы (қалдық шикізат)</td>
+                  <td><strong>0 ₸ (Тегін)</strong></td>
+                </tr>
+                <tr>
+                  <td>Лимон қышқылы</td>
+                  <td><strong>260 ₸</strong></td>
+                </tr>
+                <tr>
+                  <td>Дистилденген су (155 ₸/л)</td>
+                  <td>100 ₸</td>
+                </tr>
+                <tr>
+                  <td>Глицерин</td>
+                  <td><strong>220 ₸</strong></td>
+                </tr>
+                <tr>
+                  <td>95% этил спирті (630 ₸/л)</td>
+                  <td>500 – 700 ₸</td>
+                </tr>
+                <tr>
+                  <td>Сүзгі қағазы, қолғап, ұсақ материалдар</td>
+                  <td>500 ₸</td>
+                </tr>
+                <tr>
+                  <td>Электр энергиясы</td>
+                  <td>200 – 300 ₸</td>
+                </tr>
+                <tr class="total-row">
+                  <td><strong>ЖАЛПЫ ШЫҒЫН:</strong></td>
+                  <td><strong>1 780 – 2 080 ₸</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card conclusion-card">
+            <h3>🌱 Ғылыми жобаның қорытындысы</h3>
+            <p>
+              Цитрус жемістерінің қалдықтары тек тұрмыстық қоқыс емес, оларды қайта өңдеу арқылы экологиялық маңызы бар жаңа материалдар алуға болатын құнды табиғи ресурс.
+            </p>
+            <ul class="task-list">
+              <li>Цитрус қабығын екінші реттік шикізат ретінде тиімді пайдалану жолы дәлелденді.</li>
+              <li>Пектин негізінде биоыдырайтын пленка алу технологиясы әзірленді.</li>
+              <li>Глицерин мөлшерін реттеу арқылы пленканың иілгіштігі мен беріктігін басқаруға болатыны анықталды.</li>
+            </ul>
+            <div class="footer-note">
+              Международный Инженерно-Технологический Университет (MITU) • Кафедра БТ • 2026
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const slidesContainer = document.getElementById('slidesContainer');
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    const currentPageEl = document.getElementById('current-page');
+
+    function goToSlide(index) {
+      if (slides[index]) {
+        slides[index].scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const idx = parseInt(dot.getAttribute('data-index'), 10);
+        goToSlide(idx);
+      });
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = parseInt(entry.target.getAttribute('data-index'), 10);
+            dots.forEach((d) => d.classList.remove('active'));
+            if (dots[idx]) dots[idx].classList.add('active');
+            currentPageEl.textContent = idx + 1;
+          }
+        });
+      },
+      { root: slidesContainer, threshold: 0.55 }
+    );
+
+    slides.forEach((slide) => observer.observe(slide));
+
+    const speechBubble = document.getElementById('speechBubble');
+    const charCards = document.querySelectorAll('.character-card');
+
+    charCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const quote = card.getAttribute('data-quote');
+        speechBubble.textContent = quote;
+        speechBubble.style.transform = 'scale(1.04)';
+        setTimeout(() => {
+          speechBubble.style.transform = 'scale(1)';
+        }, 200);
+      });
+    });
+
+    const equipmentData = {
+      balance: {
+        title: '⚖️ Аналитикалық таразы (дәлдігі 0,0001 г)',
+        text: 'Қызықты дерек: Аналитикалық таразы ауа ағынының өзінен салмақты өзгертіп жібермеуі үшін шыны есіктермен қоршалады. Біздің жобада 0,5 г және 1 г глицерин мен құрғақ пектинді дәл өлшеу пленканың созылғыштығын тікелей анықтайды!'
+      },
+      stirrer: {
+        title: '🧲 Магнитті араластырғыш (қыздырғышпен)',
+        text: 'Қызықты дерек: Стақанның ішінде ешқандай қалақсыз айналып тұратын кішкентай ақ капсула ("зәкір") тефлонмен қапталған. Ол 80–85°C температурада 60 минут бойы қоспаны күйдірмей біркелкі араластырып, пектиннің толық бөлінуін қамтамасыз етеді.'
+      },
+      phmeter: {
+        title: '🧪 Сандық pH-метр',
+        text: 'Қызықты дерек: Пектинді цитрус қабығынан суырып алу үшін орта өте қышқыл (pH ≈ 2.0) болуы шарт. pH-метр электроды ерітіндідегі сутек иондарының белсенділігін милливольтпен өлшеп, лимон қышқылын дәл мөлшерлеуге көмектеседі.'
+      },
+      oven: {
+        title: '🌡️ Зертханалық кептіру шкафы (Термостат)',
+        text: 'Қызықты дерек: Егер температура 60°C-тан асып кетсе, пектин молекулалары ыдырап, пленка жарылып кетеді. Сондықтан кептіру шкафы 40–45°C температураны 24–48 сағат бойы тұрақты ұстап, мінсіз биопленка қалыптастырады.'
+      },
+      glassware: {
+        title: '🧫 Өлшеуіш цилиндрлер мен боросиликатты стақандар',
+        text: 'Қызықты дерек: Зертханалық ыдыстар кәдімгі шыныдан емес, ыстыққа төзімді боросиликатты шыныдан жасалады — ол 85°C қыздырудан кейін бірден 4°C тоңазытқышқа қойса да жарылмайды.'
+      },
+      caliper: {
+        title: '📏 Штангенциркуль және Петри табақшасы',
+        text: 'Қызықты дерек: Петри табақшасының тегіс түбі сұйық пектин ерітіндісіне мінсіз дөңгелек пішін береді. Ал кепкен соң штангенциркуль пленканың қалыңдығын 0,01 мм дәлдікпен (шамамен адам шашының қалыңдығындай!) өлшейді.'
+      }
+    };
+
+    const eqLinks = document.querySelectorAll('.eq-link');
+    const eqInfoTitle = document.getElementById('eqInfoTitle');
+    const eqInfoText = document.getElementById('eqInfoText');
+
+    eqLinks.forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const key = link.getAttribute('data-eq');
+        if (equipmentData[key]) {
+          eqInfoTitle.textContent = equipmentData[key].title;
+          eqInfoText.textContent = equipmentData[key].text;
+        }
+      });
+    });
+
+    const sampleDetails = {
+      A: {
+        title: 'А үлгісі: Пластификаторсыз (0 г глицерин)',
+        comp: '2 г пектин + 100 мл дистилденген су + 0 г глицерин.',
+        desc: 'Қатты, мөлдір, бірақ иілгіштігі төмен — бүккен кезде тез жарылып, сынғыш келеді.'
+      },
+      B: {
+        title: 'В үлгісі: Оңтайлы құрам (0,5 г глицерин)',
+        comp: '2 г пектин + 100 мл дистилденген су + 0,5 г глицерин.',
+        desc: 'Тегіс, серпімді, бүгуге және созуға төзімді — экологиялық қаптама жасауға ең тиімді баланс!'
+      },
+      C: {
+        title: 'С үлгісі: Жоғары пластификатор (1 г глицерин)',
+        comp: '2 г пектин + 100 мл дистилденген су + 1 г глицерин.',
+        desc: 'Өте жұмсақ әрі иілгіш, бірақ сәл жабысқақ болып, созылуға беріктігі төмендейді.'
+      }
+    };
+
+    const sampleBtns = document.querySelectorAll('.sample-btn');
+    const sampleResult = document.getElementById('sampleResult');
+
+    sampleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sampleBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const type = btn.getAttribute('data-sample');
+        const info = sampleDetails[type];
+        sampleResult.innerHTML = `
+          <h4>${info.title}</h4>
+          <p><strong>Құрамы:</strong> ${info.comp}</p>
+          <p><strong>Сипаттамасы:</strong> ${info.desc}</p>
+        `;
+      });
+    });
+  </script>
+</body>
+</html>
